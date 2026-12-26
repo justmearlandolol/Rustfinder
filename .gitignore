@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+.DS_Store
+# local index / socket artifacts
+rustfinder-index/
+.index-staging-*/
+.index-old-*/
+*.sock
+# packaged output
+*.dmg
+dist/

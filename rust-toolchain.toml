@@ -1,0 +1,5 @@
+# Pin a known-good stable toolchain. CI uses dtolnay/rust-toolchain@stable.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-apple-darwin", "aarch64-apple-darwin"]

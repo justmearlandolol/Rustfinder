@@ -1,0 +1,35 @@
+# cargo-packager config for the RustFinder .app -> rustfinder.dmg.
+#
+# DRAFT: verify keys against the installed cargo-packager version's docs
+# (https://github.com/cargo-packager/cargo-packager). This config becomes
+# active once crates/rustfinder-gui (Slint app) is a workspace member; until
+# then CI packages the daemon/CLI binaries with hdiutil (see
+# .github/workflows/ci.yml).
+#
+# Target layout:
+#   RustFinder.app/Contents/MacOS/RustFinder        (GUI, main binary)
+#   RustFinder.app/Contents/MacOS/rustfinderd        (daemon helper)
+#   RustFinder.app/Contents/MacOS/rustfinder-cli     (CLI helper)
+#   RustFinder.app/Contents/Resources/icon.icns      (from assets/ logo concept)
+#   RustFinder.app/Contents/Resources/fonts/         ("RustFinder Grotesk")
+
+product_name = "RustFinder"
+version = "0.1.0"
+identifier = "com.rustfinder.app"
+description = "RustFinder — a low-RAM native file manager (High Sierra Finder, rewritten in Rust)"
+authors = ["RustFinder contributors"]
+formats = ["dmg"]
+
+# bin paths are relative to this file; adjust to the release build output.
+[[package.binaries]]
+path = "../../target/release/rustfinder-gui"
+main = true
+
+[[package.binaries]]
+path = "../../target/release/rustfinderd"
+
+[[package.binaries]]
+path = "../../target/release/rustfinder-cli"
+
+# usage_description / icon / resources are set by cargo-packager from the
+# package metadata once the GUI crate is attached; see crates/rustfinder-gui/README.md.

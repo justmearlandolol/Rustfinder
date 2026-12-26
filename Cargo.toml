@@ -1,0 +1,35 @@
+# RustFinder — workspace
+#
+# Split-process native file manager.
+#   rustfinder-core  -> platform-independent engine (mmap inverted index, search, fs, tags)
+#   rustfinder-ipc   -> zero-copy IPC contract (postcard over a Unix socket)
+#   rustfinderd      -> long-running tokio daemon (indexer + watcher + search + IPC server)
+#   rustfinder-cli   -> small CLI to exercise index/search/list (portable, testable on Linux)
+#
+# The GUI (Slint + winit + macOS vibrancy) lives in `crates/rustfinder-gui` and is
+# macOS-only; it is added to this workspace once the GUI deps are available.
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/rustfinder-core",
+    "crates/rustfinder-ipc",
+    "crates/rustfinderd",
+    "crates/rustfinder-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["RustFinder contributors"]
+repository = "https://github.com/justmearlandolol/Rustfinder"
+
+[workspace.dependencies]
+rustfinder-core = { path = "crates/rustfinder-core" }
+rustfinder-ipc = { path = "crates/rustfinder-ipc" }
+thiserror = "1"
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", features = ["alloc"] }
+anyhow = "1"
