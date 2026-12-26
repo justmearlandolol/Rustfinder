@@ -1,0 +1,13 @@
+# RustFinder GUI — macOS-only (Slint + winit + NSVisualEffectView vibrancy).
+# Detached from the workspace on purpose: it needs a macOS toolchain and the
+# Slint/winit crates, and must never break `cargo test --workspace` on Linux/CI
+# runners that only validate the portable core + daemon. Re-attach by adding
+# this crate to workspace members once the macOS build is wired up (see README.md).
+[workspace]
+
+[package]
+name = "rustfinder-gui"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "RustFinder GUI (Slint). macOS-only; scaffold — see README.md in this crate."

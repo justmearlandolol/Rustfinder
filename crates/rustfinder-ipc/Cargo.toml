@@ -1,0 +1,12 @@
+[package]
+name = "rustfinder-ipc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Wire contract between the RustFinder GUI and rustfinderd (postcard framing over a Unix socket)."
+
+[dependencies]
+rustfinder-core.workspace = true
+serde.workspace = true
+postcard.workspace = true
+thiserror.workspace = true

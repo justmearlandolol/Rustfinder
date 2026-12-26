@@ -1,0 +1,15 @@
+[package]
+name = "rustfinder-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI for RustFinder core + daemon: index, search, list, tag, and an IPC client."
+
+[[bin]]
+name = "rustfinder-cli"
+path = "src/main.rs"
+
+[dependencies]
+rustfinder-core.workspace = true
+rustfinder-ipc.workspace = true
+anyhow.workspace = true

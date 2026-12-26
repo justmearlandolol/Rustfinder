@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: fmt/clippy/test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy (warnings denied)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+
+  rss-gate:
+    name: RSS < 120 MB gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build daemon
+        run: cargo build --release -p rustfinderd
+      - name: Assert idle RSS under budget
+        run: bash scripts/rss_gate.sh target/release/rustfinderd 120
+
+  release:
+    name: rustfinder.dmg (${{ matrix.os }})
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, rss-gate]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14   # Apple Silicon (aarch64)
+          - os: macos-13   # Intel (x86_64)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: cargo build --release -p rustfinderd -p rustfinder-cli
+      - name: Stage .dmg contents
+        run: |
+          mkdir -p dist staging
+          cp target/release/rustfinderd target/release/rustfinder-cli staging/
+          cp README.md staging/
+      # Until the Slint GUI crate is attached, the .dmg ships daemon+CLI.
+      # Once crates/rustfinder-gui lands, switch this to cargo-packager with
+      # packaging/rustfinder.toml (produces the full RustFinder.app -> .dmg).
+      - name: Create rustfinder.dmg
+        run: hdiutil create -volname RustFinder -srcfolder staging -ov dist/rustfinder.dmg
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustfinder-${{ matrix.os }}
+          path: dist/rustfinder.dmg
+      # TODO(release): codesign + notarize with Developer ID secrets, then:
+      #   xcrun notarytool submit dist/rustfinder.dmg --wait
+      #   xcrun stapler staple dist/rustfinder.dmg
+      - name: Attach to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/rustfinder.dmg

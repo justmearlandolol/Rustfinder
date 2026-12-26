@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- launchd job for the RustFinder daemon.
+     Install (per-user): copy to ~/Library/LaunchAgents/ then
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.rustfinder.daemon.plist
+     The GUI connects over the Unix socket; adjust ProgramArguments to the
+     install location of rustfinderd in the .app bundle. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.rustfinder.daemon</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/rustfinderd</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+    <key>StandardOutPath</key>
+    <string>/tmp/rustfinderd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/rustfinderd.log</string>
+</dict>
+</plist>

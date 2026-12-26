@@ -1,0 +1,23 @@
+[package]
+name = "rustfinderd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RustFinder daemon: fs watching, mmap index/search, thumbnails and tags over a Unix socket."
+
+[[bin]]
+name = "rustfinderd"
+path = "src/main.rs"
+
+[dependencies]
+rustfinder-core.workspace = true
+rustfinder-ipc.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }
+notify = "6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp", "tiff"] }
+
+[dev-dependencies]
+tempfile = "3"
